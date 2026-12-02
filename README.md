@@ -1,33 +1,40 @@
-# JCRSport - Frontend (EvaluaciÃ³n Parcial 2, DSY1104)
+# JCRSport - Frontend (Evaluación Parcial 3 - DSY1104)
 
-Tienda deportiva hecha con **React + Vite + Bootstrap (react-bootstrap)**, con pruebas unitarias en **Jasmine + Karma**.
+Aplicación web de tienda deportiva desarrollada con React 18, Vite 5, React Bootstrap y React Router, integrada mediante API REST con el backend en Spring Boot + MySQL + Spring Security + JWT.
 
-## Ejecutar
+## 1. Requisitos previos
 
-```bash
-npm install
-npm run dev      # servidor de desarrollo
-npm run build    # build de produccion
-```
+- Node.js 18+ y npm
+- Java 17, Maven y MySQL 8 (para ejecutar el backend jcrsport-backend)
 
-## Pruebas y cobertura
+## 2. Levantar el Backend (jcrsport-backend)
 
-```bash
-npm test           # Karma + Jasmine en ChromeHeadless (requiere Chrome)
-npm run test:jsdom # mismas pruebas sin navegador (jsdom)
-```
+En PowerShell, configura las variables de entorno de MySQL y del secreto JWT (mínimo 32 caracteres) y arranca Spring Boot:
 
-El reporte de cobertura queda en `coverage/html/index.html`.
+    cd jcrsport-backend
+    $env:DB_URL = "jdbc:mysql://localhost:3306/jcrsport?createDatabaseIfNotExist=true&serverTimezone=America/Santiago"
+    $env:DB_USER = "root"
+    $env:DB_PASS = "tu_clave_mysql"
+    $env:JWT_SECRET = "clave-secreta-jcrsport-duoc-2026-minimo-32-caracteres"
+    mvn spring-boot:run
 
-## Estructura
+- API REST v1: http://localhost:8080/api/v1
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
 
-- `src/pages/`: Inicio, Productos, Detalle, Ofertas, Nosotros, Contacto, Carrito, Checkout, PagoExitoso, PagoError, Admin
-- `src/components/`: AppNavbar, Footer, ProductCard, ProductFilters, CartTable, ContactForm, CheckoutForm, OrderSummary, ProductForm, ProductTable
-- `src/context/`: estado global del carrito (`useReducer` + Context) y `cartReducer` puro
-- `src/data/`: `products.js` (CRUD) y `orders.js`, con persistencia en localStorage
-- `src/utils/`: formato de precios, validadores y acceso a localStorage
-- `src/**/*.spec.js(x)`: pruebas Jasmine
+## 3. Configurar y levantar el Frontend (jcrsport-frontend)
 
-## Rutas
+1. Instala las dependencias: npm install
+2. (Opcional) Crea un archivo .env a partir de .env.example con VITE_API_URL=http://localhost:8080/api/v1
+3. Inicia el servidor de desarrollo: npm run dev (disponible en http://localhost:5173)
 
-`/` `/productos` `/producto/:id` `/ofertas` `/nosotros` `/contacto` `/carrito` `/checkout` `/pago-exitoso/:id` `/pago-error/:id` `/admin`
+## 4. Usuarios de prueba y roles
+
+- ADMIN: admin@jcrsport.cl / Admin123 (acceso total, /admin y /ordenes)
+- VENDEDOR: vendedor@jcrsport.cl / Vendedor123 (solo /productos y /ordenes)
+- CLIENTE: cliente@jcrsport.cl / Cliente123 (tienda, carrito, checkout y /mis-compras)
+
+## 5. Pruebas unitarias (Karma + Jasmine)
+
+Para ejecutar las pruebas unitarias en modo headless:
+
+    npm run test:jsdom
