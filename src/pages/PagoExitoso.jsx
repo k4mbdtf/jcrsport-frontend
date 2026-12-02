@@ -1,13 +1,34 @@
-import { Alert, Button } from 'react-bootstrap'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Alert, Button, Spinner } from 'react-bootstrap'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import OrderSummary from '../components/OrderSummary'
-import { getOrderById } from '../data/orders'
+import { getBoletaById, getMisCompras } from '../api/boletas'
 
 export default function PagoExitoso() {
   const { id } = useParams()
-  const order = getOrderById(id)
+  const location = useLocation()
+  const [order, setOrder] = useState(location.state?.order || null)
+  const [loading, setLoading] = useState(!location.state?.order)
+  const [error, setError] = useState('')
 
-  if (!order) return <Alert variant="danger">No se encontró la orden.</Alert>
+  useEffect(() => {
+    if (order) return
+    const user = JSON.parse(localStorage.getItem('jcr_user') || 'null')
+    const loader = user?.role === 'CLIENTE'
+      ? getMisCompras().then((list) => list.find((b) => String(b.id) === String(id)) || null)
+      : getBoletaById(id)
+
+    loader
+      .then((found) => {
+        if (!found) setError('No se encontró la orden.')
+        else setOrder(found)
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false))
+  }, [id, order])
+
+  if (loading) return <div className="text-center my-4"><Spinner animation="border" /></div>
+  if (error || !order) return <Alert variant="danger">{error || 'No se encontró la orden.'}</Alert>
 
   return (
     <>

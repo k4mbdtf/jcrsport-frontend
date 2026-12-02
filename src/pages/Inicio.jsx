@@ -1,13 +1,22 @@
-import { useState } from 'react'
-import { Row, Col, Button } from 'react-bootstrap'
+import { useEffect, useState } from 'react'
+import { Row, Col, Button, Spinner, Alert } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { useCart } from '../context/CartContext'
-import { getProducts } from '../data/products'
+import { getProductos } from '../api/productos'
 
 export default function Inicio() {
-  const [destacados] = useState(() => getProducts().slice(0, 3))
+  const [destacados, setDestacados] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const { addToCart } = useCart()
+
+  useEffect(() => {
+    getProductos()
+      .then((data) => setDestacados(data.slice(0, 3)))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false))
+  }, [])
 
   return (
     <>
@@ -20,13 +29,17 @@ export default function Inicio() {
         </div>
       </div>
       <h2 className="h4">Productos destacados</h2>
-      <Row xs={1} sm={2} md={3} className="g-3">
-        {destacados.map((p) => (
-          <Col key={p.id}>
-            <ProductCard product={p} onAdd={addToCart} />
-          </Col>
-        ))}
-      </Row>
+      {loading && <div className="text-center my-4"><Spinner animation="border" /></div>}
+      {error && <Alert variant="danger">{error}</Alert>}
+      {!loading && !error && (
+        <Row xs={1} sm={2} md={3} className="g-3">
+          {destacados.map((p) => (
+            <Col key={p.id}>
+              <ProductCard product={p} onAdd={addToCart} />
+            </Col>
+          ))}
+        </Row>
+      )}
     </>
   )
 }
