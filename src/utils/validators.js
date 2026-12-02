@@ -33,3 +33,18 @@ export function validateProduct({ name, category, price, offerPrice, stock }) {
   }
   return errors
 }
+
+export function validateLogin({ email, password }) {
+  const errors = {}
+  if (!isEmail(email)) errors.email = 'Ingresa un correo válido'
+  if (!password || !password.trim()) errors.password = 'La contraseña es obligatoria'
+  return errors
+}
+
+export function validateRegister({ name, email, password }) {
+  const errors = {}
+  if (!name || name.trim().length < 3) errors.name = 'El nombre debe tener al menos 3 caracteres'
+  if (!isEmail(email)) errors.email = 'Ingresa un correo válido'
+  if (!password || password.trim().length < 6) errors.password = 'La contraseña debe tener al menos 6 caracteres'
+  return errors
+}
